@@ -1,16 +1,31 @@
-import type { AuthResponse, LoginCredentials, RegisterData } from '@/types'
+import type { ApiResponse, AuthResponse, LoginCredentials, RegisterData } from '@/types'
 import api from './api'
 
 export const authApi = {
   login: (credentials: LoginCredentials) =>
-    api.post<AuthResponse>('/auth/login', credentials).then((r) => r.data),
+    api.post<ApiResponse<AuthResponse>>('/v1/auth/login', credentials).then((r) => r.data.data),
 
   register: (data: RegisterData) =>
-    api.post<AuthResponse>('/auth/register', data).then((r) => r.data),
+    api.post<ApiResponse<AuthResponse>>('/v1/auth/register', data).then((r) => r.data.data),
 
-  getProfile: () =>
-    api.get<{ user: import('@/types').User }>('/auth/profile').then((r) => r.data),
+  refresh: (refreshToken: string) =>
+    api.post<ApiResponse<AuthResponse>>('/v1/auth/refresh', { refreshToken }).then((r) => r.data.data),
 
-  updateProfile: (data: Partial<import('@/types').User>) =>
-    api.put<{ user: import('@/types').User }>('/auth/profile', data).then((r) => r.data),
+  logout: (refreshToken: string) =>
+    api.post<ApiResponse<void>>('/v1/auth/logout', { refreshToken }).then((r) => r.data),
+
+  forgotPassword: (email: string) =>
+    api.post<ApiResponse<void>>('/v1/auth/forgot-password', { email }).then((r) => r.data),
+
+  resetPassword: (data: Record<string, string>) =>
+    api.post<ApiResponse<void>>('/v1/auth/reset-password', data).then((r) => r.data),
+
+  verifyEmail: (token: string) =>
+    api.get<ApiResponse<string>>(`/v1/auth/verify?token=${token}`).then((r) => r.data),
+
+  resendVerification: (email: string) =>
+    api.post<ApiResponse<void>>('/v1/auth/resend-verification', { email }).then((r) => r.data),
+
+  changePassword: (data: Record<string, string>) =>
+    api.post<ApiResponse<void>>('/v1/auth/change-password', data).then((r) => r.data),
 }

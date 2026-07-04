@@ -1,13 +1,60 @@
-import type { Driver } from '@/types'
+import type { ApiResponse, Driver, Vehicle } from '@/types'
 import api from './api'
 
+export interface DriverApplyRequestDto {
+  licenseNumber: string
+  vehicleModel: string
+  vehicleRegistrationNumber: string
+  vehicleColor: string
+  vehicleType: string
+}
+
+export interface AddVehicleRequestDto {
+  registrationNumber: string
+  type: string
+  capacity: number
+  model: string
+  color: string
+}
+
+export interface DriverGoOnlineRequestDto {
+  vehicleId: string
+}
+
 export const driversApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    api.get<Driver[]>('/drivers', { params }).then((r) => r.data),
+  apply: (dto: DriverApplyRequestDto) =>
+    api.post<ApiResponse<Driver>>('/v1/drivers/apply', dto).then((r) => r.data.data),
 
-  getById: (id: string) =>
-    api.get<Driver>(`/drivers/${id}`).then((r) => r.data),
+  uploadDocuments: (license: File, vehicle: File) => {
+    const formData = new FormData()
+    formData.append('license', license)
+    formData.append('vehicle', vehicle)
+    return api.post<ApiResponse<void>>('/v1/drivers/documents', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }).then((r) => r.data)
+  },
 
-  updateStatus: (id: string, status: string) =>
-    api.patch<Driver>(`/drivers/${id}/status`, { status }).then((r) => r.data),
+  getProfile: () =>
+    api.get<ApiResponse<Driver>>('/v1/drivers/me').then((r) => r.data.data),
+
+  getMyVehicles: () =>
+    api.get<ApiResponse<Vehicle[]>>('/v1/drivers/vehicles').then((r) => r.data.data),
+
+  addVehicle: (dto: AddVehicleRequestDto) =>
+    api.post<ApiResponse<Vehicle>>('/v1/drivers/vehicles/add', dto).then((r) => r.data.data),
+
+  getVehicle: (vehicleId: string) =>
+    api.get<ApiResponse<Vehicle>>(`/v1/drivers/vehicles/${vehicleId}`).then((r) => r.data.data),
+
+  updateVehicle: (vehicleId: string, dto: Partial<AddVehicleRequestDto>) =>
+    api.put<ApiResponse<Vehicle>>(`/v1/drivers/vehicles/${vehicleId}`, dto).then((r) => r.data.data),
+
+  deleteVehicle: (vehicleId: string) =>
+    api.delete<ApiResponse<void>>(`/v1/drivers/vehicles/${vehicleId}`).then((r) => r.data),
+
+  goOnline: (vehicleId: string) =>
+    api.post<ApiResponse<void>>('/v1/drivers/online', { vehicleId }).then((r) => r.data),
+
+  goOffline: () =>
+    api.post<ApiResponse<void>>('/v1/drivers/offline').then((r) => r.data),
 }
