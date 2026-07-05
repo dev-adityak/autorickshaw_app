@@ -3,7 +3,10 @@ import api from './api'
 
 export const authApi = {
   login: (credentials: LoginCredentials) =>
-    api.post<ApiResponse<AuthResponse>>('/v1/auth/login', credentials).then((r) => r.data.data),
+    api.post<ApiResponse<AuthResponse>>('/v1/auth/login', {
+      identifier: credentials.email,
+      password: credentials.password
+    }).then((r) => r.data.data),
 
   register: (data: RegisterData) =>
     api.post<ApiResponse<AuthResponse>>('/v1/auth/register', data).then((r) => r.data.data),

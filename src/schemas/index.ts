@@ -1,15 +1,22 @@
 import { z } from 'zod'
 
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().min(3, 'Email or username must be at least 3 characters'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 })
 
 export const registerSchema = z.object({
+  username: z.string()
+    .min(3, 'Username must be 3-30 characters')
+    .max(30, 'Username must be 3-30 characters')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Username must contain letters, numbers, _ and - only'),
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
-  phone: z.string().min(10, 'Invalid phone number'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  phone: z.string().regex(/^[0-9]{10}$/, 'Phone number must be exactly 10 digits'),
+  password: z.string()
+    .min(8, 'Password must be 8-20 characters')
+    .max(20, 'Password must be 8-20 characters')
+    .regex(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$%^&+=!]).*$/, 'Password must contain uppercase, lowercase, number and special character'),
   confirmPassword: z.string(),
   role: z.enum(['passenger', 'driver']),
 }).refine((data) => data.password === data.confirmPassword, {

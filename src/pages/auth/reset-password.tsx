@@ -41,7 +41,7 @@ export function ResetPasswordPage() {
     }
     resetPassword.mutate({
       token,
-      password: data.password
+      newPassword: data.password
     })
   }
 

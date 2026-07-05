@@ -12,16 +12,21 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: (credentials: LoginCredentials) => authApi.login(credentials),
-    onSuccess: (data) => {
-      setAuth(data.user, data.token)
-      toast.success('Signed in successfully!')
-      // Redirect based on role
-      if (data.user.role === 'driver') {
+    onSuccess: async (tokenData) => {
+      // Store token immediately in localStorage so profile query is authorized
+      localStorage.setItem('token', tokenData.accessToken)
+      localStorage.setItem('refreshToken', tokenData.refreshToken)
+
+      try {
+        const user = await usersApi.getProfile()
+        setAuth(user, tokenData.accessToken, tokenData.refreshToken)
+        toast.success('Signed in successfully!')
         navigate('/dashboard')
-      } else if (data.user.role === 'admin') {
-        navigate('/dashboard')
-      } else {
-        navigate('/dashboard')
+      } catch (err: any) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('refreshToken')
+        const msg = err.response?.data?.message || 'Failed to retrieve profile details.'
+        toast.error(msg)
       }
     },
     onError: (err: any) => {
@@ -37,10 +42,21 @@ export function useRegister() {
 
   return useMutation({
     mutationFn: (data: RegisterData) => authApi.register(data),
-    onSuccess: (data) => {
-      setAuth(data.user, data.token)
-      toast.success('Registration successful! Please verify your email.')
-      navigate('/dashboard')
+    onSuccess: async (tokenData) => {
+      localStorage.setItem('token', tokenData.accessToken)
+      localStorage.setItem('refreshToken', tokenData.refreshToken)
+
+      try {
+        const user = await usersApi.getProfile()
+        setAuth(user, tokenData.accessToken, tokenData.refreshToken)
+        toast.success('Registration successful! Please verify your email.')
+        navigate('/dashboard')
+      } catch (err: any) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('refreshToken')
+        const msg = err.response?.data?.message || 'Failed to retrieve profile after registration.'
+        toast.error(msg)
+      }
     },
     onError: (err: any) => {
       const msg = err.response?.data?.message || 'Registration failed.'

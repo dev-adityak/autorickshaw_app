@@ -19,7 +19,15 @@ export interface CancelRideDto {
 export const ridesApi = {
   // USER (Passenger) RIDE ENDPOINTS
   requestRide: (dto: RequestRideDto) =>
-    api.post<ApiResponse<Booking>>('/v1/rides', dto).then((r) => r.data.data),
+    api.post<ApiResponse<Booking>>('/v1/rides', {
+      pickupLatitude: dto.pickupLatitude,
+      pickupLongitude: dto.pickupLongitude,
+      pickupAddress: dto.pickupAddress,
+      dropLatitude: dto.dropoffLatitude,
+      dropLongitude: dto.dropoffLongitude,
+      dropAddress: dto.dropoffAddress,
+      passengerCount: 1
+    }).then((r) => r.data.data),
 
   getRide: (publicId: string) =>
     api.get<ApiResponse<Booking>>(`/v1/rides/${publicId}`).then((r) => r.data.data),

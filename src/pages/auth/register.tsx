@@ -29,6 +29,7 @@ export function RegisterPage() {
 
   const onSubmit = (data: RegisterFormData) => {
     registerMutation.mutate({
+      username: data.username,
       name: data.name,
       email: data.email,
       phone: data.phone,
@@ -95,6 +96,18 @@ export function RegisterPage() {
                     placeholder="Aditya Kumar" 
                     className="pl-10 rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 bg-white text-slate-900"
                     {...register('name')} 
+                  />
+                </div>
+              </FormField>
+
+              <FormField label="Username" error={errors.username} required>
+                <div className="relative">
+                  <UserPlus className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input 
+                    type="text" 
+                    placeholder="aditya_k" 
+                    className="pl-10 rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 bg-white text-slate-900"
+                    {...register('username')} 
                   />
                 </div>
               </FormField>

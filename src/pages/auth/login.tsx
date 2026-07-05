@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FormField } from '@/components/forms/form-field'
 import { loginSchema, type LoginFormData } from '@/schemas'
 import { useLogin } from '@/hooks/use-auth'
-import { CarTaxiFront, LogIn, Mail, Lock } from 'lucide-react'
+import { CarTaxiFront, LogIn, Lock, User } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 export function LoginPage() {
@@ -61,12 +61,12 @@ export function LoginPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <FormField label="Email Address" error={errors.email} required>
+              <FormField label="Email or Username" error={errors.email} required>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <Input 
-                    type="email" 
-                    placeholder="you@example.com" 
+                    type="text" 
+                    placeholder="e.g. you@example.com or your_username" 
                     className="pl-10 rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 bg-white text-slate-900"
                     {...register('email')} 
                   />

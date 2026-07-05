@@ -81,6 +81,7 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
+  username: string
   name: string
   email: string
   phone: string
@@ -89,6 +90,6 @@ export interface RegisterData {
 }
 
 export interface AuthResponse {
-  user: User
-  token: string
+  accessToken: string;
+  refreshToken: string;
 }
